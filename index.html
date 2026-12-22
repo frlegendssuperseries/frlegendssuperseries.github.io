@@ -15,7 +15,7 @@ html{background:#000;scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;min-height:100vh;background:linear-gradient(180deg,#000 0%,#121212 55%,#2a0d11 100%) fixed;color:var(--tx);font:400 17px/1.5 Barlow,system-ui,sans-serif}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:#000;z-index:10}
-/*S*/.soc{display:flex;gap:10px;padding:10px 20px 0}.soc{align-items:center}.soc a{display:block;height:28px}.soc img{width:auto!important;height:28px!important}.trk{border:1px solid #444;border-left:4px solid var(--red);border-radius:8px;background:var(--pn);padding:14px 16px;margin-bottom:14px}.soc img{width:100%;height:100%;border-radius:7px;display:block}
+/*S*/.dh{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background:#d8d8d8;color:#222;border:0;border-radius:6px;padding:6px 8px;font:700 16px/1 sans-serif;letter-spacing:-2px}.drg{position:relative;z-index:6;box-shadow:0 10px 28px #000c;outline:2px solid var(--red)}.soc{display:flex;gap:10px;padding:10px 20px 0}.soc{align-items:center}.soc a{display:block;height:28px}.soc img{width:auto!important;height:28px!important}.trk{border:1px solid #444;border-left:4px solid var(--red);border-radius:8px;background:var(--pn);padding:14px 16px;margin-bottom:14px}.soc img{width:100%;height:100%;border-radius:7px;display:block}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:#000;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 20px;border-bottom:2px solid var(--red)}
 .logo{font:italic 800 22px 'Barlow Condensed',Impact,sans-serif;color:var(--tx);text-decoration:none;white-space:nowrap}
 .logo i{color:var(--red);font-style:inherit}
@@ -41,7 +41,7 @@ a.card:hover{border-color:var(--red)}
 .ph{height:110px;display:flex;align-items:center;justify-content:center;color:var(--mu);background:rgba(255,255,255,.04)}
 .nb{padding:16px 20px 20px}
 .nb b{font-size:20px;display:block;line-height:1.25}
-.nb p{color:var(--mu);margin:6px 0 0}
+.nb p{white-space:pre-line;color:var(--mu);margin:6px 0 0}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .tabs{display:flex;gap:8px;margin:28px 0 8px;flex-wrap:wrap}
 button,select{font:inherit;color:inherit}
@@ -135,15 +135,17 @@ const done=r=>r.r.some(v=>v!=null),nm=(e,id)=>{const d=e.drivers.find(d=>d.id===
 function stand(k,rs){const e=prv(k).find(c=>c.rounds===rs)||S[k],m={},d=e.drivers.map((x,i)=>(m[x.id]={i,n:x.n,p:0}));
 (rs||e.rounds).forEach(r=>{const seen=new Set();r.r.forEach((id,i)=>{if(id==null||seen.has(id)||!m[id])return;seen.add(id);if(!(r.s&&r.s[i]))m[id].p+=P[i]});const pp=r.q&&r.q[0];if(pp!=null&&m[pp])m[pp].p+=1});
 return d.slice().sort((a,b)=>b.p-a.p)}
-function news(){if(!S.news.length&&!edit)return'';
-const items=S.news.map((n,i)=>`<article class="news">${n.img?`<img src="${n.img}" alt="">`:(edit?'<div class="ph">Belum ada foto</div>':'')}<div class="nb"><b>${E(`news.${i}.t`,n.t)}</b><p>${E(`news.${i}.x`,n.x)}</p>${edit?`<div class="acts"><button class="btn" data-pick="news.${i}.img">${n.img?'Ganti foto':'Pilih foto'}</button>${n.img?`<button class="btn" data-nophoto="news.${i}.img">Hapus foto</button>`:''}<button class="btn" data-deln="${i}">Hapus berita</button></div>`:''}</div></article>`).join('');
+const lk=t=>esc(t).replace(/https?:\/\/[^\s<]+/g,u=>`<a class="lnk" style="display:inline;padding:0;border:0;background:none;text-decoration:underline;color:var(--red)" href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`);
+const H48=48*36e5,exp=n=>!n.pin&&!!n.ts&&Date.now()-n.ts>H48,nvis=()=>S.news.filter(n=>!exp(n)).length,left=n=>{if(n.pin)return'Dipin: tidak akan hilang. Hitungan 48 jam mulai setelah pin dilepas.';const h=Math.ceil((n.ts+H48-Date.now())/36e5);return h<=0?'Sudah lewat 48 jam: dihapus otomatis saat Terbitkan.':'Hilang otomatis dalam '+h+' jam.'};
+function news(){if(!nvis()&&!edit)return'';
+const items='<div data-list="news">'+S.news.map((n,i)=>[n,i]).sort((a,b)=>!!b[0].pin-!!a[0].pin).map(([n,i])=>exp(n)&&!edit?'':`<article class="news" data-i="${i}">${n.img?`<img src="${n.img}" alt="">`:(edit?'<div class="ph">Belum ada foto</div>':'')}<div class="nb"><b>${E(`news.${i}.t`,n.t)}</b>${n.pin?'<span class="tag">Dipin</span>':''}<p>${edit?E(`news.${i}.x`,n.x):lk(n.x)}</p>${edit?`<div class="mu" style="margin-top:8px">Link (awali dengan https://): ${E(`news.${i}.link`,n.link||'')}</div>`:(isUrl(n.link)?`<a class="lnk" href="${esc(n.link)}" target="_blank" rel="noopener noreferrer">Buka link</a>`:'')}${edit&&(n.ts||n.pin)?`<div class="mu" style="margin-top:8px">${left(n)}</div>`:''}${edit?`<div class="acts"><button class="dh" aria-label="Tahan lalu geser">⋮⋮</button><button class="btn" data-pick="news.${i}.img">${n.img?'Ganti foto':'Pilih foto'}</button>${n.img?`<button class="btn" data-nophoto="news.${i}.img">Hapus foto</button>`:''}<button class="btn" data-pinn="${i}">${n.pin?'Lepas pin':'Pin'}</button><button class="btn" data-deln="${i}">Hapus berita</button></div>`:''}</div></article>`).join('')+'</div>';
 return`<h3 style="margin-top:0">${E('l.news',S.l.news)}</h3>${warn?`<div class="note">${warn}</div>`:''}${items}${edit?'<button class="btn" data-addn="1">Tambah berita</button>':''}`}
 function home(){
 const cards=EV.map(k=>{const e=S[k],l=stand(k)[0],n=e.rounds.filter(done).length,
 ld=l&&l.p?'Pemimpin: '+esc(l.n)+', '+l.p+' poin':'Belum ada hasil',
 inner=`<b>${E(k+'.name',e.name)}</b><p>${E(k+'.desc',e.desc)}</p><div class="ld">${ld}</div>`;
 return edit?`<div class="card">${inner}<p><a href="#hasil" data-ev="${k}" style="color:var(--red)">Buka event</a></p></div>`:`<a class="card" href="#hasil" data-ev="${k}">${inner}</a>`}).join('');
-return news()+`<h1 style="margin-top:${S.news.length||edit?48:0}px">${E('t1',S.t1)}<em>${E('t2',S.t2)}</em></h1><p class="sub">${E('tag',S.tag)}</p><div class="cards">${cards}</div>`}
+return news()+`<h1 style="margin-top:${nvis()||edit?48:0}px">${E('t1',S.t1)}<em>${E('t2',S.t2)}</em></h1><p class="sub">${E('tag',S.tag)}</p><div class="cards">${cards}</div>`}
 const prv=k=>S[k].prev,eb=k=>Math.min(back,prv(k).length);
 const cs=k=>{const b=eb(k);return b?prv(k)[prv(k).length-b]:null};
 const sr=k=>{const c=cs(k);return c?c.rounds:S[k].rounds};
@@ -179,8 +181,8 @@ const addB=(a,t)=>`<button class="btn add" ${a}="1">${t}</button>`;
 function more(){
 const bk=`<button class="back" data-mp="" style="padding-top:0">‹ Lainnya</button>`;
 if(mp==='reg')return bk+`<h2 style="margin-top:12px">${E('l.reg',S.l.reg)}</h2>${wn()}<div style="margin-top:24px">`+(S.reg.length?'':'<p class="empty">Belum ada regulasi.</p>')+S.reg.map((r,i)=>`<article class="news">${r.img?`<img src="${r.img}" alt="">`:(edit?'<div class="ph">Belum ada foto</div>':'')}<div class="nb"><b>${E(`reg.${i}.t`,r.t)}</b><p>${E(`reg.${i}.x`,r.x)}</p>${edit?`<div class="mu" style="margin-top:8px">Link (awali dengan https://): ${E(`reg.${i}.link`,r.link||'')}</div><div class="acts"><button class="btn" data-pick="reg.${i}.img">${r.img?'Ganti foto':'Pilih foto'}</button>${r.img?`<button class="btn" data-nophoto="reg.${i}.img">Hapus foto</button>`:''}<button class="btn" data-delreg="${i}">Hapus</button></div>`:(isUrl(r.link)?`<a class="lnk" href="${esc(r.link)}" target="_blank" rel="noopener noreferrer">Buka link</a>`:'')}</div></article>`).join('')+`</div>`+(edit?addB('data-addreg','Tambah regulasi'):'');
-if(mp==='tr')return bk+`<h2 style="margin-top:12px">${E('l.tr',S.l.tr)}</h2>${wn()}`+(S.tr.length?'':'<p class="empty">Belum ada track record.</p>')+S.tr.map((x,n)=>`<div class="row trk"><span class="grow"><b>${E(`tr.${n}.c`,x.c)}</b></span><span style="text-align:right;min-width:0">${E(`tr.${n}.n`,x.n)}<div class="mu">${E(`tr.${n}.t`,x.t)}</div></span>${edit?`<button class="del" data-deltr="${n}" aria-label="Hapus sirkuit">×</button>`:''}</div>`).join('')+(edit?`<button class="btn add" data-addtr="1">Tambah sirkuit</button>`:'');
-if(mp==='rank')return bk+`<h2 style="margin-top:12px">${E('l.rank',S.l.rank)}</h2>${wn()}`+Object.keys(S.rank).map(k=>{const g=S.rank[k];return`<h3 style="margin-top:36px">${E(`rank.${k}.name`,g.name)}</h3>`+(g.d.length?'':'<p class="empty">Belum ada pembalap.</p>')+g.d.map((x,n)=>`<div class="row"><span class="pos">${n+1}</span><span class="grow">${E(`rank.${k}.d.${n}.n`,x.n)}</span>${edit?`<button class="del" data-delrk="${k}:${n}" aria-label="Hapus pembalap">×</button>`:''}</div>`).join('')+(edit?`<button class="btn add" data-addrk="${k}">Tambah pembalap</button>`:'')}).join('');
+if(mp==='tr')return bk+`<h2 style="margin-top:12px">${E('l.tr',S.l.tr)}</h2>${wn()}`+(S.tr.length?'':'<p class="empty">Belum ada track record.</p>')+'<div data-list="tr">'+S.tr.map((x,n)=>`<div class="row trk" data-i="${n}">${edit?'<button class="dh" aria-label="Tahan lalu geser">⋮⋮</button>':''}<span class="grow"><b>${E(`tr.${n}.c`,x.c)}</b></span><span style="text-align:right;min-width:0">${E(`tr.${n}.n`,x.n)}<div class="mu">${E(`tr.${n}.t`,x.t)}</div></span>${edit?`<button class="del" data-deltr="${n}" aria-label="Hapus sirkuit">×</button>`:''}</div>`).join('')+'</div>'+(edit?`<button class="btn add" data-addtr="1">Tambah sirkuit</button>`:'');
+if(mp==='rank')return bk+`<h2 style="margin-top:12px">${E('l.rank',S.l.rank)}</h2>${wn()}`+Object.keys(S.rank).map(k=>{const g=S.rank[k];return`<h3 style="margin-top:36px">${E(`rank.${k}.name`,g.name)}</h3>`+(g.d.length?'':'<p class="empty">Belum ada pembalap.</p>')+'<div data-list="rank.'+k+'.d">'+g.d.map((x,n)=>`<div class="row" data-i="${n}">${edit?'<button class="dh" aria-label="Tahan lalu geser">⋮⋮</button>':''}<span class="pos">${n+1}</span><span class="grow">${E(`rank.${k}.d.${n}.n`,x.n)}</span>${edit?`<button class="del" data-delrk="${k}:${n}" aria-label="Hapus pembalap">×</button>`:''}</div>`).join('')+'</div>'+(edit?`<button class="btn add" data-addrk="${k}">Tambah pembalap</button>`:'')}).join('');
 if(mp==='his')return bk+`<h2 style="margin-top:12px">${E('l.his',S.l.his)}</h2>${wn()}`+EV.map(k=>{const dv=S.his[k].d;return`<h3 style="margin-top:36px">${E(k+'.name',S[k].name)}</h3>`+(dv.length?'':'<p class="empty">Belum ada juara.</p>')+dv.map((x,j)=>{const p=`his.${k}.d.${j}`;return`<div class="drv">${x.img?`<img src="${x.img}" alt="">`:`<div class="ph2">${esc((x.n||'?').charAt(0))}</div>`}<div class="grow"><b>${E(p+'.n',x.n)}</b><div class="mu">${E(p+'.x',x.x)}</div>${edit?`<div class="acts"><button class="btn" data-pick="${p}.img" data-w="480">${x.img?'Ganti foto':'Pilih foto'}</button>${x.img?`<button class="btn" data-nophoto="${p}.img">Hapus foto</button>`:''}<button class="btn" data-deldrv="${k}:${j}">Hapus</button></div>`:''}</div></div>`}).join('')+(edit?`<button class="btn add" data-adddrv="${k}">Tambah pembalap juara</button>`:'')}).join('');
 return`<h2>Lainnya</h2><div style="margin-top:28px"><button class="mrow" data-mp="reg">${esc(S.l.reg)}<span>›</span></button><button class="mrow" data-mp="his">${esc(S.l.his)}<span>›</span></button><button class="mrow" data-mp="rank">${esc(S.l.rank)}<span>›</span></button><button class="mrow" data-mp="tr">${esc(S.l.tr)}<span>›</span></button></div>`+(edit?`<div class="note">Mode edit aktif. Klik teks bergaris putus-putus untuk mengubahnya. Setelah selesai, tekan Terbitkan agar pengunjung melihat perubahanmu.</div><p><button class="btn" id="rs">${armed?'Klik lagi untuk membuang perubahan':'Batalkan perubahan'}</button> <button class="btn" data-exp="1">Unduh cadangan data</button> <button class="btn" data-imp="1">Impor data</button></p>`:'')}
 const TT={home:'Home',kalender:'Kalender',hasil:'Hasil',lainnya:'Lainnya'};
@@ -195,6 +197,21 @@ function render(){if(location.hash==='#admin'&&!owner){route='';document.getElem
 document.getElementById('app').innerHTML={home,kalender:kal,hasil,lainnya:more}[route]();chrome()}
 const get=f=>f.split('.').reduce((o,k)=>o[k],S);
 const set=(f,v)=>{const p=f.split('.');let o=S;for(let i=0;i<p.length-1;i++)o=o[p[i]];o[p[p.length-1]]=v};
+document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('.dh');if(!h||!edit)return;e.preventDefault();
+const it=h.closest('[data-i]'),box=it.parentElement,r0=it.getBoundingClientRect(),grab=e.clientY-(r0.top+r0.height/2);let y=e.clientY,tm;
+it.classList.add('drg');try{h.setPointerCapture(e.pointerId)}catch(x){}
+const upd=()=>{const cy=y-grab;it.style.transform='';let p,n,m;
+for(let g=0;g<99;g++){p=it.previousElementSibling;n=it.nextElementSibling;
+if(p&&(m=p.getBoundingClientRect(),cy<m.top+m.height/2)){box.insertBefore(p,it.nextSibling);continue}
+if(n&&(m=n.getBoundingClientRect(),cy>m.top+m.height/2)){box.insertBefore(n,it);continue}break}
+m=it.getBoundingClientRect();it.style.transform=`translateY(${cy-(m.top+m.height/2)}px)`};
+const mv=ev=>{y=ev.clientY;upd()};
+tm=setInterval(()=>{if(y<90)scrollBy(0,-14);else if(y>innerHeight-90)scrollBy(0,14);else return;upd()},16);
+const end=()=>{clearInterval(tm);h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',end);h.removeEventListener('pointercancel',end);
+it.classList.remove('drg');it.style.transform='';
+const path=box.dataset.list.split('.'),key=path.pop(),par=path.reduce((o,k)=>o[k],S),arr=par[key],ord=[...box.children].map(c=>+c.dataset.i);
+par[key]=ord.map(i=>arr[i]);save();render()};
+h.addEventListener('pointermove',mv);h.addEventListener('pointerup',end);h.addEventListener('pointercancel',end)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tk')signIn()});
 document.addEventListener('click',e=>{
 const nv=e.target.closest('#bn a');if(nv&&nv.getAttribute('href')==='#lainnya'&&route==='lainnya'&&mp){mp=null;render();return}
@@ -212,7 +229,8 @@ else if(d.addd)(cs(d.addd)||S[d.addd]).drivers.push({id:S.nid++,n:'Pembalap baru
 else if(d.addr){const r=sr(d.addr);r.push({n:'Ronde '+(r.length+1),t:'Sirkuit',d:'Tanggal',r:Array(10).fill(null),q:Array(10).fill(null)})}
 else if(d.deld){const[k,i]=d.deld.split(':');(cs(k)||S[k]).drivers.splice(+i,1)}
 else if(d.delr){const[k,i]=d.delr.split(':');sr(k).splice(+i,1);open=null}
-else if(d.addn)S.news.push({t:'Judul berita',x:'Tulis ringkasan berita di sini.',img:''});
+else if(d.addn)S.news.unshift({t:'Judul berita',x:'Tulis ringkasan berita di sini.',img:'',link:'',ts:Date.now()});
+else if(d.pinn){const n=S.news[+d.pinn];if(n.pin){delete n.pin;n.ts=Date.now()}else n.pin=true}
 else if(d.deln)S.news.splice(+d.deln,1);
 else if(d.nophoto)set(d.nophoto,'');
 else if(d.pick!=null){pickF=d.pick;pickW=+(d.w||800);document.getElementById('fi').click();return}
@@ -259,7 +277,7 @@ async function signIn(){const v=document.getElementById('tk').value.trim();if(!v
 try{localStorage.setItem(TK,v)}catch(e){msg('Browser ini tidak bisa menyimpan token. Jangan pakai mode penyamaran.');return}
 try{const r=await gh('');if(!r.ok)throw r.status;const j=await r.json();if(!j.permissions||!j.permissions.push)throw 403}catch(c){localStorage.removeItem(TK);msg(why(c));return}
 location.hash='';location.reload()}
-async function publish(){if(busy)return;busy=true;chrome();msg('Menerbitkan…');
+async function publish(){if(busy)return;S.news=S.news.filter(n=>!exp(n));busy=true;chrome();msg('Menerbitkan…');
 try{const now=await fileSha();
 if(sha&&now!==sha&&!confirm('Web sudah diubah dari perangkat lain sejak draf ini dibuat. Timpa dengan draf ini?')){msg('Batal diterbitkan.');return}
 const snap=JSON.stringify(S),r=await gh('/contents/index.html',{method:'PUT',body:JSON.stringify({message:'Perbarui web',branch:'main',sha:now,content:b64(page({rev:(D.rev||0)+1,S}))})});
